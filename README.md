@@ -77,7 +77,7 @@ The formats are published in [schemas](schemas).
 | Amazon S3 | moto | passed | passed |
 | Azure Blob Storage | Azurite (blob endpoint) | passed | passed |
 | Google Cloud Storage | fake-gcs-server | passed | not tested |
-| Google Cloud Storage | storage-testbench | not tested | bytes arrive, program reports exit code 3 |
+| Google Cloud Storage | storage-testbench | not tested | bytes arrive, program exits 3 because the emulator sends no ETag header |
 
 No real cloud was contacted, so no cloud is claimed as supported. `STORAGE_EMULATOR_HOST` is for local test emulators only: when set, the Google adapter sends no real credential and allows plain http.
 
@@ -91,7 +91,7 @@ Not built: libraries for Python, Java, JavaScript or TypeScript, Go and C Sharp.
 
 ## Documents
 
-[Definition](docs/1_Definition_v1.txt), [Specification](docs/2_Specification_v2.txt), [Pseudocode](docs/3_Pseudocode_v2.txt), [Architecture](docs/4_Architecture_v2.txt), [Refinement](docs/5_Refinement_v2.txt), [Completion](docs/6_Completion_v2.txt), [Demonstration](docs/7_Demonstration_v2.txt), [Paper](paper/threshold_justification_register_paper_v1.txt), [Constitution](CONSTITUTION.md).
+[Definition](docs/1_Definition_v1.txt), [Specification](docs/2_Specification_v2.txt), [Pseudocode](docs/3_Pseudocode_v2.txt), [Architecture](docs/4_Architecture_v2.txt), [Refinement](docs/5_Refinement_v2.txt), [Completion](docs/6_Completion_v3.txt), [Demonstration](docs/7_Demonstration_v2.txt), [Paper](paper/threshold_justification_register_paper_v1.txt), [Constitution](CONSTITUTION.md).
 
 ## License
 

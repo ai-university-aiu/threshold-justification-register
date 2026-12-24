@@ -1,0 +1,61 @@
+Repository: threshold-justification-register - Version 3 - 2026-12-24
+
+COMPLETION
+
+This document reports the honest status of threshold_justification_register version 0.1.0.
+
+WHAT EXISTS TODAY
+
+• The Rust library and command-line program with the commands check, render, and history.
+
+• Six JSON schemas, 23 conformance cases, the tests, a README, and the announcing paper.
+
+• Optional cloud storage behind the feature cloud_storage.
+
+WHAT WAS TESTED AND MEASURED
+
+All runs were on one Linux computer with a 12th Generation Intel Core i7-12700H processor and Rust 1.96.0.
+
+• cargo test: 33 tests, all passed.
+
+• cargo test --all-features with EMULATOR_TESTS=1: 38 tests, all passed, 4 of them against local storage emulators.
+
+• cargo clippy --all-targets with and without all features: zero warnings.
+
+• Comment check: no line of Rust without a comment holding a Purpose clause.
+
+• Speed: a register of 1000 entries checked against 100 files of 10154690 bytes in total took between 0.13 and 0.28 seconds in three runs of the release build, with about 15 megabytes of peak memory.
+
+EMULATOR COVERAGE
+
+• Amazon form, against moto: reading and writing passed.
+
+• Azure form, against Azurite through its blob endpoint: reading and writing passed.
+
+• Google form, against fake-gcs-server: reading passed, and writing was not tested there.
+
+• Google form, against storage-testbench: the written bytes arrived, but the program reported exit code 3, and reading was not tested there.
+
+• Cause of that exit code 3: the upload answer of storage-testbench has no ETag header, which is a version label of the stored object, and the object_store library, version 0.13.2, refuses a write answer without one.
+
+• Evidence: through a small local forwarder to the testbench the program exited 3, and through the same forwarder with only an ETag header added it exited 0.
+
+• This is a limit of the testbench and not a defect in the program's code, so the code was not changed, and a successful write to real Google Cloud Storage remains untested.
+
+• No real cloud was contacted, so no cloud platform is claimed as supported.
+
+NOT BUILT OR NOT TESTED
+
+• The thin libraries for Python, Java, JavaScript or TypeScript, Go, and C Sharp: not built, so requirement_client_libraries is not met.
+
+• Windows, macOS, and continuous integration services: not tested.
+
+• Real cloud storage and real user files: not tested.
+
+• The formatter check, the dependency vulnerability check, and the second prior-art recheck: not done.
+
+• No release and no version tag.
+
+DEFINITION OF DONE
+
+Every Must have requirement has a passing test, but the Should have requirement for client libraries is not met.
