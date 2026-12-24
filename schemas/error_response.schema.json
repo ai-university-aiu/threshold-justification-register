@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/ai-university-aiu/threshold-justification-register/schemas/error_response.schema.json",
+  "title": "error_response",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1"
+    },
+    "error_code": {
+      "enum": [
+        "configuration_error",
+        "schema_error",
+        "input_error",
+        "location_error",
+        "internal_error"
+      ]
+    },
+    "message": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema_version",
+    "error_code",
+    "message"
+  ]
+}

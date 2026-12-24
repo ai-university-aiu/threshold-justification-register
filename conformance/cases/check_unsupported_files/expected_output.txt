@@ -1,0 +1,6 @@
+checked 2 entries and 0 bindings against 2 files on 2026-12-23; 2 bindings not checked
+unsupported_file file=settings.toml
+unsupported_file file=several.yaml
+binding_file_not_supplied threshold=accuracy_deployment_gate file=pipeline.yaml pointer=/gates/accuracy_threshold register_value=0.9
+binding_file_not_supplied threshold=drift_watch file=pipeline.yaml pointer=/alerts/drift_threshold register_value=0.3
+findings: 4

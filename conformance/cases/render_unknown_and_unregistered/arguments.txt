@@ -1,0 +1,7 @@
+render
+--register
+register.yaml
+--metrics
+metrics_unknown.json
+--output_format
+json

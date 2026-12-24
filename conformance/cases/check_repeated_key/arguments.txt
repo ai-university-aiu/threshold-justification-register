@@ -1,0 +1,5 @@
+check
+--register
+repeated_key.yaml
+--today
+2026-12-23

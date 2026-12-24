@@ -1,0 +1,12 @@
+checked 3 entries and 3 bindings against 1 files on 2026-12-23; 1 bindings not checked
+unregistered_threshold file=faults/pipeline.yaml pointer=/gates/latency_threshold file_value=200
+unsupported_binding_value file=faults/pipeline.yaml pointer=/alerts/error_threshold file_value=a > 1 and b > 2
+unsupported_binding_value file=faults/pipeline.yaml pointer=/gates/memory_threshold file_value=.inf
+comparison_mismatch threshold=drift_watch file=faults/pipeline.yaml pointer=/alerts/drift_threshold register_value=0.3 file_value=drift_score < 0.30
+binding_file_not_supplied threshold=incomplete_entry file=serving.yaml pointer=/limit register_value=100
+binding_missing threshold=incomplete_entry file=faults/pipeline.yaml pointer=/gates/absent register_value=100
+missing_evidence_reference threshold=incomplete_entry
+missing_owner threshold=incomplete_entry
+missing_reason threshold=incomplete_entry
+missing_review_by threshold=incomplete_entry
+findings: 10

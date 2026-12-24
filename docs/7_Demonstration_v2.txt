@@ -1,0 +1,103 @@
+Repository: threshold-justification-register - Version 2 - 2026-12-24
+
+DEMONSTRATION
+
+Every output below was observed on one Linux computer with the release build of version 0.1.0.
+
+THE STORY
+
+An accuracy gate of 0.90 is quietly lowered to 0.85 in a pipeline file to get a release out.
+
+THE PREPARED FILES
+
+The file register.yaml holds the following content, written in JSON form, which YAML readers also accept.
+
+{"schema_version": "1", "entries": [{"threshold_name": "accuracy_deployment_gate", "metric_name": "accuracy", "comparison": "below", "level": "needs_attention", "value": 0.90, "reason": "Below this level the support team cannot absorb the errors.", "owner": "product owner of the classifier", "evidence_reference": "evaluation report named accuracy_study", "review_by": "2027-06-30", "bindings": [{"file_name": "pipeline.yaml", "pointer": "/gates/accuracy_threshold"}], "previous_values": []}]}
+
+The file pipeline.yaml holds the following content.
+
+{"gates": {"accuracy_threshold": 0.85}}
+
+The file metrics.json holds the following content.
+
+{"schema_version": "1", "metrics": {"accuracy": 0.87}}
+
+The file changed.yaml is the register after an honest change: value 0.85, a new reason, review date 2027-03-31, and 0.90 moved into previous_values.
+
+The file kept/pipeline.yaml holds the gate at 0.90.
+
+A number is printed in one canonical form, so 0.90 appears as 0.9.
+
+THE QUIET CHANGE IS CAUGHT
+
+Command: threshold_justification_register check --register register.yaml --configuration pipeline.yaml --today 2026-12-23
+
+checked 1 entries and 1 bindings against 1 files on 2026-12-23; 0 bindings not checked
+
+value_mismatch threshold=accuracy_deployment_gate file=pipeline.yaml pointer=/gates/accuracy_threshold register_value=0.9 file_value=0.85
+
+findings: 1
+
+Exit code: 1
+
+AN HONEST CHANGE PASSES
+
+Command: threshold_justification_register check --register changed.yaml --configuration pipeline.yaml --today 2026-12-23
+
+checked 1 entries and 1 bindings against 1 files on 2026-12-23; 0 bindings not checked
+
+findings: 0
+
+Exit code: 0
+
+AN OVERDUE REVIEW
+
+Command: threshold_justification_register check --register register.yaml --configuration kept/pipeline.yaml --today 2027-07-01
+
+checked 1 entries and 1 bindings against 1 files on 2027-07-01; 0 bindings not checked
+
+expired_review_by threshold=accuracy_deployment_gate
+
+findings: 1
+
+Exit code: 1
+
+A STATUS BEFORE THE CHANGE
+
+Command: threshold_justification_register render --register register.yaml --metrics metrics.json
+
+accuracy: needs_attention value=0.87 held=accuracy_deployment_gate
+
+Exit code: 1
+
+A STATUS AFTER THE CHANGE
+
+Command: threshold_justification_register render --register changed.yaml --metrics metrics.json
+
+accuracy: healthy value=0.87 held=
+
+Exit code: 0
+
+THE MEMORY
+
+Command: threshold_justification_register history --register changed.yaml --metric accuracy
+
+accuracy_deployment_gate: accuracy below 0.85 gives needs_attention
+
+reason: A lower gate was agreed for one quarter.
+
+owner: product owner of the classifier
+
+evidence_reference: evaluation report named accuracy_study
+
+review_by: 2027-03-31
+
+earlier 0.9 until 2026-12-20: Below this level the support team cannot absorb the errors. (owner: product owner of the classifier; evidence_reference: evaluation report named accuracy_study)
+
+Exit code: 0
+
+WHAT THE DEMONSTRATION DOES NOT SHOW
+
+It does not show that the chosen numbers are right or that the reasons are good.
+
+No newcomer was asked to answer why the gate changed, so that success measure is not judged.

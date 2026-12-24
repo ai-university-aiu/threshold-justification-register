@@ -1,0 +1,113 @@
+Threshold Justification Register: Keeping Every Cut-Off Number With Its Reason, Owner, Evidence, And Review Date, Version 0.1.0
+
+Author: D. R. Dison, Founder of AIU (Artificial Intelligence University). Creator and Owner of PrologAI and Mentova. Open Researcher and Contributor ID (ORCID): 0009-0001-9246-5758. (https://www.linkedin.com/in/d-r-dison/)
+
+Founder: D. R. Dison (https://www.linkedin.com/in/d-r-dison)
+
+ABSTRACT
+
+Teams that run machine learning systems depend on thresholds, which are cut-off numbers such as the lowest accuracy at which a model may be released.
+
+The reason for such a number is often held only in conversation, so the number can be changed later with no record of who agreed or why.
+
+This paper announces threshold_justification_register version 0.1.0, a small deterministic command-line program and Rust library, where deterministic means that the same input always gives the same output.
+
+It keeps each threshold in one register file with its reason, owner, evidence reference, review date, and earlier values.
+
+It reports a finding when a linked configuration file disagrees with the register, when a threshold in a file is not registered, or when a review is overdue.
+
+The default build passed 33 tests and the build with cloud storage passed 38 tests on one Linux computer, and no real cloud was contacted.
+
+INTRODUCTION AND PROBLEM
+
+A gate is a check that blocks a release.
+
+Suppose an accuracy gate is lowered from 0.90 to 0.85 to get a release out.
+
+Six months later nobody may know why, or who agreed.
+
+A version control system records that the line changed and who changed it, but it does not require a reason, an owner, evidence, or a date to look again.
+
+PRIOR WORK
+
+Before the build, seven web searches were run and nine pages were read, and the record is in the Definition document of the repository.
+
+Existing tools cover pieces of the job, such as required annotations on alert rules, severity settings in data tests, and ratchets that stop a measure from getting worse.
+
+No good free tool was found on those pages that does the whole job, which is a statement about that search and not a proof that none exists.
+
+HOW THE TOOL WORKS
+
+The register is a YAML (YAML Ain't Markup Language) or JavaScript Object Notation (JSON) file.
+
+Each entry holds one number, the metric it belongs to, the direction in which it is crossed, and the status that crossing it gives.
+
+A person links an entry to a place in a configuration file with a JSON Pointer, which is a short text such as /gates/accuracy_threshold.
+
+The tool never guesses such a link.
+
+THE CHECK COMMAND
+
+The check command compares each linked place with the register as an exact decimal, so 0.30 equals 0.3.
+
+It reports missing facts, overdue reviews, mismatched numbers and operators, missing places, and files that were not supplied.
+
+It also reports numbers under a key that contains a discovery word, by default the word threshold, when no entry covers them.
+
+Today's date is an argument, and the tool never reads the clock.
+
+THE RENDER AND HISTORY COMMANDS
+
+The render command takes measured values and gives each metric one word: healthy, watch, needs_attention, unknown, or unregistered.
+
+A metric that was not measured is unknown and never healthy.
+
+The history command shows the current value of each threshold of a metric and every recorded earlier value with its reason and owner.
+
+SAFETY
+
+Input files are parsed and never run.
+
+A repeated key or an unknown register field is refused, so that a misspelling cannot pass unnoticed.
+
+File size, nesting depth, and the number of values are limited, including values reached through YAML aliases.
+
+The tool refuses to write its report over a file that it reads.
+
+WHAT WAS BUILT AND MEASURED
+
+The repository holds the program, six JSON schemas, and 23 conformance cases, which are fixed inputs with expected outputs that are compared byte for byte.
+
+The tests include tests against stand-in fakes, tests of real parts together, property tests over generated inputs, and hostile input tests.
+
+In three runs of the release build, checking a generated register of 1000 entries against 100 generated files totalling 10154690 bytes took between 0.13 and 0.28 seconds.
+
+This was one computer and generated data, not files from real teams.
+
+Optional cloud storage was tested only against local emulators, which are programs that imitate cloud services.
+
+Reading and writing passed for the Amazon and Azure address forms.
+
+For the Google form, reading passed against one emulator, and on a second emulator the written bytes arrived although the program reported an error.
+
+WHAT THE TOOL DOES NOT DO
+
+It does not choose thresholds and does not judge whether a reason is good.
+
+It does not open the evidence that a reference names.
+
+It does not prove that a changed value was added to the earlier values, so review of changes in version control is still needed.
+
+It reads only YAML and JSON, not program source code.
+
+It can miss a threshold stored under a key that holds no discovery word, and it can raise a false alarm for a key such as threshold_window_days.
+
+Thin libraries for other languages are not built.
+
+Windows, macOS, real clouds, and continuous integration services were not tested.
+
+AVAILABILITY
+
+The code is open source under the Apache-2.0 licence at https://github.com/ai-university-aiu/threshold-justification-register.
+
+Copyright (C) 2026 by D. R. Dison (LinkedIn) All rights reserved. No part of this work may be reproduced, stored in a retrieval system, or transmitted in any form or by any means, electronic, mechanical, photocopying, recording, or otherwise, without the prior written permission of the publisher, D. R. Dison, except as provided by U.S. Copyright Law or for the use of brief quotations in a review. Acknowledgment: This work was produced with the aid of various technological tools, including Work Processing Tools (WPT), Desktop Publishing Tools (DPT), Image Processing Tools (IPT), and Artificial Intelligence Tools (AIT).

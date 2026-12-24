@@ -1,0 +1,7 @@
+check
+--register
+faults/register_faults.yaml
+--configuration
+faults/pipeline.yaml
+--today
+2026-12-23

@@ -1,0 +1,4 @@
+checked 2 entries and 2 bindings against 1 files on 2027-07-01; 0 bindings not checked
+expired_review_by threshold=accuracy_deployment_gate
+expired_review_by threshold=drift_watch
+findings: 2

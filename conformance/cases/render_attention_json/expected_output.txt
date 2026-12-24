@@ -1,0 +1,24 @@
+{
+  "command": "render",
+  "schema_version": "1",
+  "statuses": [
+    {
+      "held_thresholds": [
+        "accuracy_deployment_gate"
+      ],
+      "metric_name": "accuracy",
+      "reason": null,
+      "status": "needs_attention",
+      "value": "0.87"
+    },
+    {
+      "held_thresholds": [
+        "drift_watch"
+      ],
+      "metric_name": "drift_score",
+      "reason": null,
+      "status": "watch",
+      "value": "0.31"
+    }
+  ]
+}

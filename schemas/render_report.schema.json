@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/ai-university-aiu/threshold-justification-register/schemas/render_report.schema.json",
+  "title": "render_report",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1"
+    },
+    "command": {
+      "const": "render"
+    },
+    "statuses": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "metric_name": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.-]+$"
+          },
+          "status": {
+            "enum": [
+              "healthy",
+              "watch",
+              "needs_attention",
+              "unknown",
+              "unregistered"
+            ]
+          },
+          "reason": {
+            "enum": [
+              null,
+              "metric_missing",
+              "unregistered_metric"
+            ]
+          },
+          "value": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "held_thresholds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_.-]+$"
+            }
+          }
+        },
+        "required": [
+          "metric_name",
+          "status",
+          "reason",
+          "value",
+          "held_thresholds"
+        ]
+      }
+    }
+  },
+  "required": [
+    "schema_version",
+    "command",
+    "statuses"
+  ]
+}

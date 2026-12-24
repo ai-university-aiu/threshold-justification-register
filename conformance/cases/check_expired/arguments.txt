@@ -1,0 +1,7 @@
+check
+--register
+register.yaml
+--configuration
+pipeline.yaml
+--today
+2027-07-01

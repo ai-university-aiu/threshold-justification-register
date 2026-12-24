@@ -1,0 +1,14 @@
+{
+  "bindings_checked": 0,
+  "bindings_not_checked": 2,
+  "command": "check",
+  "discovery_key_patterns": [
+    "threshold"
+  ],
+  "entries_checked": 2,
+  "files_supplied": 0,
+  "findings": [],
+  "register_only": true,
+  "schema_version": "1",
+  "today": "2026-12-23"
+}

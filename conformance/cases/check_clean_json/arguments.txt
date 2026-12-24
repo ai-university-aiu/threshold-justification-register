@@ -1,0 +1,9 @@
+check
+--register
+register.yaml
+--configuration
+pipeline.yaml
+--today
+2026-12-23
+--output_format
+json
