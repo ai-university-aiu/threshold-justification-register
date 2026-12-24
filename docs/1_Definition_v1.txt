@@ -1,0 +1,192 @@
+1_Definition_v1.txt
+Repository: threshold-justification-register - Version 1 - 2026-12-24
+
+DEFINITION
+
+This document is the Vision Document of threshold-justification-register, written in the Definition phase of the Definition, Specification, Pseudocode, Architecture, Refinement, Completion, and Demonstration (DSPARCD) method.
+
+A phase is one stage of that method, and each phase produces one written document.
+
+THE ESSENCE IN ONE SENTENCE
+
+threshold_justification_register keeps every important cut-off number of a team in one register with its reason, owner, evidence, and review date, and fails a build when the code and the register disagree or a review is overdue.
+
+A threshold is a cut-off number, such as "alert when drift is above 0.3".
+
+Drift means a slow change in data or model behavior over time.
+
+A register is a list, kept in a file, that records facts about each item in it.
+
+A build is the automatic run that checks and assembles software after a change.
+
+WHAT IT IS
+
+• A small, deterministic command-line program and library, written once in the Rust programming language, where deterministic means that the same input always gives the same output.
+
+• A checker that compares the numbers in named pipeline and rule files with the numbers in the register.
+
+• A status maker that turns a measured value into healthy, watch, or needs_attention.
+
+• A history viewer that shows the earlier values of a threshold and why each one was held.
+
+WHAT IT IS NOT
+
+• It does not choose thresholds, and it never suggests a number.
+
+• It does not judge whether a justification is good.
+
+• It does not open, fetch, or verify the evidence that a reference points to.
+
+• It is not a monitoring system, so it collects no metrics and sends no alerts.
+
+• It is not a data validator and not a test framework.
+
+• It never edits the register or any file that it reads.
+
+• It uses no machine learning model, so every finding can be traced to a visible rule.
+
+• It requires no account with any vendor.
+
+GUIDING PRINCIPLES
+
+• principle_same_input_same_answer - the same input, including the date passed in, produces byte-for-byte the same output on every platform.
+
+• principle_never_skip_silently - anything the tool cannot read or understand is reported and never quietly ignored.
+
+• principle_reason_travels_with_number - a threshold without a reason, an owner, an evidence reference, and a review date is incomplete.
+
+• principle_record_not_decide - the tool records and applies the numbers that people chose.
+
+• principle_stay_small - a feature that does not serve the register, the comparison, or the status is left out.
+
+• principle_every_platform_equal - open source software on the user's own machines, Google Cloud Platform (GCP), Amazon Web Services (AWS), and Microsoft Azure are treated equally, and none is required.
+
+• principle_stand_alone - the tool shares no code with any other tool of its family.
+
+WHO IT IS FOR AND THE PROBLEM IT SOLVES
+
+The audience is product owners, risk reviewers, machine learning operations leads, and auditors.
+
+Machine learning operations means the work of running models reliably after they are built.
+
+Teams often pick thresholds by feel and justify them only in conversation or prose, so the reason for a number is lost.
+
+A gate, which is a check that blocks a release, can be loosened with no record of who approved it or on what evidence.
+
+For example, an accuracy gate is lowered from 90 percent to 85 percent to get a release out, and six months later nobody knows why or who agreed.
+
+SUCCESS MEASURES
+
+• success_measure_planted_faults_found - on the shipped examples, every planted mismatch, unregistered threshold, missing field, and overdue review is reported, and a clean example reports nothing.
+
+• success_measure_newcomer_answers_why - a newcomer can find the reason, owner, and earlier values of any registered threshold with one command.
+
+• success_measure_identical_everywhere - the same inputs give byte-identical JSON reports on every platform that is claimed as supported.
+
+BOLD DEFINING DECISIONS
+
+• Decision: the register is the source of truth and the code must equal it.
+
+◦ Rejected alternative: generate the pipeline files from the register, because editing other people's files is riskier and harder to adopt.
+
+• Decision: today's date is an argument and the tool never reads the clock for a verdict.
+
+◦ Rejected alternative: use the system clock, because a result could then not be reproduced.
+
+• Decision: a link between a register entry and a place in a file is written by a person.
+
+◦ Rejected alternative: guess the link by matching names or numbers, because two unrelated thresholds often share a value.
+
+• Decision: one register entry holds one number.
+
+◦ Rejected alternative: one entry per metric with several numbers, because each number needs its own reason.
+
+CONCEPTUAL OWNER
+
+The conceptual owner is the Owner of the tool family, as named in the constitution of the primitives.
+
+DEFINITION REFLECTION
+
+The main risk is that a team could build much of this from the free-form metadata of an existing test tool plus a short script.
+
+The bet is that nobody will write and maintain that script, and that a tiny ready tool will therefore be used.
+
+The concept would be proved wrong if teams fill the reason field with empty words, or if binding entries to files is too much work.
+
+The boundary between a threshold and an ordinary number in a file will keep shifting as real files are met, which makes this a wicked problem, meaning one that is only fully understood by solving it.
+
+RELATIONSHIP TO OTHER TOOLS OF THE FAMILY
+
+The tool overlaps the drift policy thresholds of skew_guard_graph and the skew sign-offs of feature_lineage_skew_ledger.
+
+It differs because it covers every metric and every threshold, and it needs neither of those tools.
+
+PRIOR-ART RECORD
+
+Prior art means existing work that already does the same job.
+
+This recheck was made on 2026-12-24, as The No-Reinvention Commandment requires.
+
+The seven searches run were:
+
+• tool to register alert thresholds with owner, justification and review-by date, fail CI when expired open source 2026
+
+• "thresholds as code" rationale owner expiry drift detection config check mismatch github
+
+• quality gate ratchet file: record why accuracy threshold was lowered, who approved, evidence; open source command line
+
+• machine learning metric threshold governance register YAML healthy watch status lint unregistered thresholds
+
+• suppression or policy waiver file with expiry date for coverage threshold change requires justification linter
+
+• "threshold registry" OR "threshold register" open source library model monitoring metric limits with rationale and review date
+
+• CLI that checks config threshold values against a documented decision record with owner and evidence, fails on mismatch, open source tool
+
+CI above is the search wording for continuous integration, meaning automatic checks run on each change.
+
+The pages opened and what they showed:
+
+• https://cloudflare.github.io/pint/checks/alerts/annotation.html - pint can require that alert rules carry named annotations matching a pattern, and no expiry check was found on the page.
+
+• https://cloudflare.github.io/pint/checks/rule/owner.html - pint can require an owner comment on a rule.
+
+• https://docs.getdbt.com/reference/resource-configs/severity - dbt has severity, warn_if, and error_if, and the page shows no rationale, owner, or expiry setting.
+
+• https://github.com/great-expectations/great_expectations - Great Expectations is licensed Apache-2.0.
+
+• https://github.com/great-expectations/great_expectations/releases - the latest release is 1.25.0, dated 12 November, and the page did not show the year.
+
+• https://docs.greatexpectations.io/docs/core/define_expectations/create_an_expectation/ - it has severity values and a free-form meta field, and the page shows no required owner, reason, or review date.
+
+• https://github.com/OpenSLO/OpenSLO - a specification for service level objectives, meaning promised levels of service, licensed Apache-2.0, with no release date shown and no owner, rationale, or review fields shown on that page.
+
+• https://github.com/chrisdarroch/git-ratchet - GPL-2.0 (GNU General Public License version 2), it stops a measure from getting worse and accepts an excuse with a reason, with no expiry shown and no release date shown.
+
+• https://github.com/imbue-ai/ratchets - limits on rule violations in source code, where raising a limit needs a justification in the commit message, with no owner or expiry shown.
+
+Honest limits of this record:
+
+• Claims about Evidently, NannyML, the Microsoft governance guidance module, and the licence of pint come from the earlier proposal and were not read again, so they are UNVERIFIED here.
+
+• Searches also showed private threshold registry files inside single projects, and expiring suppression files in code analysis tools, and these were seen only as search snippets, so they are UNVERIFIED.
+
+• Whether git-ratchet is still maintained is UNVERIFIED.
+
+The earlier proposal recorded nine searches and about ten pages, with the finding "nothing found".
+
+THE VERDICT
+
+The verdict of this recheck is PARTIAL, so the build is justified only for the gap.
+
+Pieces exist, namely metadata fields, owner checks, severity settings, and ratchets, but no good free tool found does the whole job.
+
+The gap in one sentence: no existing free tool found keeps a register of each threshold with reason, owner, evidence reference, review date, and earlier values, and fails a build when code differs from the register, a threshold is unregistered, or a review is overdue.
+
+THE VISION
+
+A reviewer sees a change that lowers a gate, the build fails until the register says why and who agreed, and six months later one command answers the question.
+
+DEFINITION CHANGE LOG
+
+• Version 1, 2026-12-24: first version of the Definition.

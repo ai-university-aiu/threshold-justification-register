@@ -1,0 +1,42 @@
+6_Completion_v1.txt
+Repository: threshold-justification-register - Version 1 - 2026-12-24
+
+COMPLETION
+
+This document reports the honest status of threshold_justification_register, planned as version 0.1.0.
+
+WHAT EXISTS TODAY
+
+• The seven DSPARCD documents.
+
+• Nothing else: no code, no tests, no schemas, no examples, no libraries, no repository, and no release.
+
+WHAT HAS BEEN TESTED
+
+Nothing has been built, so nothing has been tested or measured.
+
+No platform is supported yet: the user's own machine, Google Cloud Platform, Amazon Web Services, and Microsoft Azure are all untested.
+
+WHAT REMAINS
+
+• Owner admission of the tool to the roster, with a change log entry.
+
+• Answers to the open questions in the Specification.
+
+• The build order in the Refinement document.
+
+• The README.md with the Founder line, and the Apache-2.0 licence file.
+
+• The scientific paper that The Scientific Paper Commandment requires.
+
+• A second prior-art recheck before the first release.
+
+DEFINITION OF DONE FOR VERSION 0.1.0
+
+• Every Must have and Should have requirement meets its acceptance criteria.
+
+• The conformance suite passes and output is byte-identical across repeated runs.
+
+• The README states what was tested and what was not.
+
+• The Demonstration has been run for real and its planned output replaced by measured output.

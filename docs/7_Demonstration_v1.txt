@@ -1,0 +1,70 @@
+7_Demonstration_v1.txt
+Repository: threshold-justification-register - Version 1 - 2026-12-24
+
+DEMONSTRATION
+
+This document is the plan for showing the tool at work.
+
+Nothing has been built, so every output described here is expected and has not been observed.
+
+THE STORY
+
+An accuracy gate of 0.90 is quietly lowered to 0.85 in a pipeline file to get a release out.
+
+THE PREPARED FILES
+
+The file register.yaml holds the following content, written in JSON form, which YAML readers also accept.
+
+{"schema_version": "1", "entries": [{"threshold_name": "accuracy_deployment_gate", "metric_name": "accuracy", "comparison": "below", "level": "needs_attention", "value": 0.90, "reason": "Below this level the support team cannot absorb the errors.", "owner": "product owner of the classifier", "evidence_reference": "evaluation report named accuracy_study", "review_by": "2027-06-30", "bindings": [{"file_name": "pipeline.yaml", "pointer": "/gates/accuracy_threshold"}], "previous_values": []}]}
+
+The file pipeline.yaml holds the following content.
+
+{"gates": {"accuracy_threshold": 0.85}}
+
+The file metrics.json holds the following content.
+
+{"schema_version": "1", "metrics": {"accuracy": 0.87}}
+
+SHOW THE QUIET CHANGE BEING CAUGHT
+
+The command is: threshold_justification_register check --register register.yaml --configuration pipeline.yaml --today 2026-12-23
+
+The expected result is one value_mismatch finding that names accuracy_deployment_gate, the value 0.90 in the register, the value 0.85 in the file, and exit code 1.
+
+SHOW AN HONEST CHANGE
+
+The team edits the register to 0.85, writes a new reason, owner, evidence reference, and review date, and moves 0.90 into previous_values.
+
+The same check is expected to report no findings and exit code 0.
+
+SHOW AN OVERDUE REVIEW
+
+The command is run again with --today 2027-07-01, using the original register and a pipeline file that holds 0.90, so that the date is the only fault.
+
+The expected result is one expired_review_by finding and exit code 1.
+
+SHOW A STATUS
+
+The command is: threshold_justification_register render --register register.yaml --metrics metrics.json
+
+With the original register, accuracy 0.87 is expected to be needs_attention with exit code 1.
+
+With the changed register, it is expected to be healthy with exit code 0.
+
+SHOW THE MEMORY
+
+The command is: threshold_justification_register history --register register.yaml --metric accuracy
+
+The expected result shows the current value 0.85 and the earlier value 0.90, each with its reason and owner.
+
+HOW THE PROMISE WILL BE JUDGED
+
+• success_measure_planted_faults_found is judged by the conformance suite.
+
+• success_measure_newcomer_answers_why is judged by asking a newcomer to answer why the gate changed.
+
+• success_measure_identical_everywhere is judged by comparing JSON reports from each tested platform.
+
+WHAT THE DEMONSTRATION DOES NOT SHOW
+
+It does not show that the chosen numbers are right or that the reasons are good.

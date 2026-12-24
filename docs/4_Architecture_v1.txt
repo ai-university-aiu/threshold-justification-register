@@ -1,0 +1,152 @@
+4_Architecture_v1.txt
+Repository: threshold-justification-register - Version 1 - 2026-12-24
+
+ARCHITECTURE
+
+This document designs the internal structure that the Specification requirements will be built on.
+
+TERMS USED IN THIS DOCUMENT
+
+• A crate is Rust's word for a package of code.
+
+• A module is a named part of a crate that hides one changeable decision behind a small interface.
+
+• A trait is a Rust promise that a piece of code offers a stated set of functions.
+
+• A feature flag is a switch chosen at build time that includes or leaves out optional code.
+
+• A software development kit (SDK) is the code library a vendor supplies for using its services.
+
+CRATE LAYOUT
+
+The repository holds one crate named threshold_justification_register, which builds one library and one command-line program.
+
+• src/lib.rs publishes the public interface.
+
+• src/main.rs passes the arguments to the library and exits with the returned code.
+
+• schemas holds the published JSON schemas.
+
+• conformance holds the example inputs and expected outputs.
+
+• libraries holds the thin wrappers for other languages.
+
+• docs holds the seven DSPARCD documents.
+
+MODULE LIST
+
+• command_line hides argument names and the mapping of results to exit codes.
+
+• error_model hides the error kinds.
+
+• location hides how local, gs://, s3://, and abfss:// addresses are parsed.
+
+• storage_adapter holds the trait for reading and writing files.
+
+• cloud_storage holds the optional cloud implementations of that trait.
+
+• strict_document_reading hides YAML and JSON parsing, limits, and the refusal of repeated keys.
+
+• decimal_number hides exact decimal reading and comparison without binary rounding.
+
+• calendar_date hides date reading and ordering.
+
+• register_document hides the register fields and schema rules.
+
+• configuration_reading hides JSON Pointer lookup, comparison text reading, and discovery.
+
+• check_evaluation hides the check rules.
+
+• status_rendering hides the status rules.
+
+• history_listing hides the history view.
+
+• report_writer hides the text and JSON output forms.
+
+DATA FLOW
+
+• command_line turns arguments into settings.
+
+• register_document reads the register through strict_document_reading and storage_adapter.
+
+• check_evaluation, status_rendering, or history_listing produces a report value without writing anything.
+
+• report_writer writes the report, and command_line turns it into an exit code.
+
+The core receives today's date as a value and never reads the clock.
+
+STORAGE AND PLATFORMS
+
+• The local file implementation is always built in, so the open source path needs no account.
+
+• Feature flags google_cloud, amazon_web_services, and microsoft_azure add the cloud implementations, and the default build enables none.
+
+• The cloud implementations use the standard credential search of each platform, and the core never sees a credential.
+
+• No vendor SDK is referenced from the core.
+
+• A build without the needed feature that meets a cloud address exits with code 2 and names the feature.
+
+• An in-memory fake implementation serves London School tests.
+
+• Continuous integration, meaning automatic checks on each change, only needs to run the program and read its exit code, so GitHub Actions, Google Cloud Build, AWS CodeBuild, and Azure Pipelines all work without special code.
+
+COMPATIBILITY MATRIX PLAN
+
+• Open source on the user's machine: planned, not tested.
+
+• Google Cloud Platform: planned, not tested.
+
+• Amazon Web Services: planned, not tested.
+
+• Microsoft Azure: planned, not tested.
+
+ERROR MODEL
+
+• configuration_error and schema_error give exit code 2.
+
+• input_error and location_error give exit code 3.
+
+• internal_error gives exit code 4 with a short message and no stack trace.
+
+• A finding is a normal result with exit code 1.
+
+SECURITY
+
+• Input is parsed and never run.
+
+• Limits on file size (10 megabytes), nesting depth (64), and expanded node count (100000) stop oversized and self-expanding input.
+
+• Evidence references are stored as text and never opened.
+
+• Reports never include environment variables or credentials.
+
+• Text output removes control characters from register text so that a file cannot disturb a terminal.
+
+TECHNOLOGY CHOICES
+
+• Rust, because it compiles to one program with no runtime to install, and the Owner decided it.
+
+• The clap crate for arguments, and serde and serde_json for JSON.
+
+• A YAML crate chosen during Refinement, with saphyr as a candidate, after its maintenance, licence, and ability to keep number text are verified, and these are UNVERIFIED today.
+
+• The object_store crate as the candidate for cloud adapters, to be verified during Refinement.
+
+THE THIN LIBRARIES
+
+Each library starts the program with --output_format json and turns the answer into typed values, with no decision logic of its own.
+
+A language is claimed as supported only after its library passes the whole conformance suite.
+
+STANDING ALONE
+
+The crate shares no code with any other tool, and any common idea is written here separately.
+
+ARCHITECTURE REFLECTION
+
+One crate with a short module list fits a small tool and a small team.
+
+A plug-in system for more file formats was rejected, because each format must be tested before it is claimed.
+
+A web service was rejected, because the tool reads files and ends, so no web interface is needed.

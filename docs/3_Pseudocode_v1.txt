@@ -1,0 +1,288 @@
+3_Pseudocode_v1.txt
+Repository: threshold-justification-register - Version 1 - 2026-12-24
+
+PSEUDOCODE
+
+This document gives the algorithm of every command of threshold_justification_register in English Readable Code (ERC), which is a formal notation that expresses logic as structured English sentences that can be mechanically translated into code.
+
+It is a stand-alone ERC specification, so it carries no Purpose clauses and no programming language code.
+
+Every function name begins with the name of the module that owns it.
+
+THE COMMAND DISPATCHER
+
+Define a function called command_line_run with parameter arguments that performs the following operations:
+
+Call the function command_line_parse with parameter arguments and store the result in settings.
+
+If settings is a configuration error, then return exit code two to the calling function.
+
+Call the function register_document_load with parameter register_location in settings and store the result in register.
+
+If register is an error, then return the exit code of that error to the calling function.
+
+If the command name is equal to check, then call the function check_evaluation_run with parameters register and settings and store the result in report.
+
+Else if the command name is equal to render, then call the function status_rendering_run with parameters register and settings and store the result in report.
+
+Otherwise, call the function history_listing_run with parameters register and settings and store the result in report.
+
+If report is an error, then return the exit code of that error to the calling function.
+
+Call the function report_writer_write with parameters report and settings and store the result in write_result.
+
+If write_result is an error, then return exit code three to the calling function.
+
+If report holds at least one item that requires attention, then return exit code one to the calling function.
+
+Return exit code zero to the calling function.
+
+End the function definition.
+
+LOADING THE REGISTER
+
+Define a function called register_document_load with parameter location that performs the following operations:
+
+Call the function strict_document_reading_read with parameter location and store the result in document.
+
+If document is an error, then return document to the calling function.
+
+If document does not match the register schema, then return a schema error to the calling function.
+
+Create a set variable called seen_names with initial value empty set.
+
+For each entry in the entries of document, perform the following operations:
+
+If the threshold_name of entry is in seen_names, then return a schema error to the calling function.
+
+Add the threshold_name of entry to seen_names.
+
+End the loop.
+
+Return document to the calling function.
+
+End the function definition.
+
+Define a function called strict_document_reading_read with parameter location that performs the following operations:
+
+Call the function storage_adapter_read_bytes with parameter location and store the result in file_bytes.
+
+If file_bytes is an error or is larger than the size limit, then return an input error to the calling function.
+
+Parse file_bytes as YAML or JSON, keeping the written text of every number, and store the result in document.
+
+If parsing fails, a depth limit is passed, or a node limit is passed, then return an input error to the calling function.
+
+If any object in document repeats a key, then return a schema error to the calling function.
+
+Return document to the calling function.
+
+End the function definition.
+
+CHECKING
+
+Define a function called check_evaluation_run with parameters register and settings that performs the following operations:
+
+Create a list variable called findings with initial value empty list.
+
+Create a set variable called covered_places with initial value empty set.
+
+Call the function configuration_reading_load_all with parameters settings and findings and store the result in configuration_documents.
+
+If configuration_documents is an error, then return configuration_documents to the calling function.
+
+For each entry in the entries of register, perform the following operations:
+
+Call the function check_evaluation_check_completeness with parameters entry, today in settings, and findings.
+
+For each binding in the bindings of entry, perform the following operations:
+
+If register_only in settings is true, then skip to the next iteration of the loop.
+
+Call the function check_evaluation_check_binding with parameters entry, binding, configuration_documents, covered_places, and findings and store the result in binding_result.
+
+If binding_result is a configuration error, then return binding_result to the calling function.
+
+End the loop.
+
+End the loop.
+
+For each configuration_document in configuration_documents, perform the following operations:
+
+If configuration_document is marked unsupported, then skip to the next iteration of the loop.
+
+Call the function configuration_reading_find_candidates with parameters configuration_document and discovery_key_patterns in register and store the result in candidates.
+
+For each candidate in candidates, perform the following operations:
+
+If the place of candidate is in covered_places, then skip to the next iteration of the loop.
+
+If the value of candidate is unsupported, then add an unsupported_binding_value finding to the end of findings.
+
+Otherwise, add an unregistered_threshold finding to the end of findings.
+
+End the loop.
+
+End the loop.
+
+Sort findings by threshold_name, then finding_kind, then file_name, then pointer.
+
+Return a check report built from findings to the calling function.
+
+End the function definition.
+
+Define a function called check_evaluation_check_completeness with parameters entry, today, and findings that performs the following operations:
+
+For each field_name in the list reason, owner, evidence_reference, and review_by, perform the following operations:
+
+If the field field_name of entry is absent or blank, then add the missing finding for field_name to the end of findings.
+
+End the loop.
+
+If review_by of entry is present and is earlier than today, then add an expired_review_by finding to the end of findings.
+
+End the function definition.
+
+Define a function called check_evaluation_check_binding with parameters entry, binding, configuration_documents, covered_places, and findings that performs the following operations:
+
+Create a list variable called matching_documents from the items of configuration_documents whose location equals the file_name of binding or ends with a slash followed by it.
+
+If the length of matching_documents is greater than one, then return a configuration error to the calling function.
+
+If matching_documents is empty, then add a binding_file_not_supplied finding to findings and return to the calling function.
+
+If the only item of matching_documents is unsupported, then return to the calling function.
+
+Call the function configuration_reading_resolve_pointer with parameters the only item of matching_documents and the pointer of binding and store the result in found.
+
+If found is absent, then add a binding_missing finding to findings and return to the calling function.
+
+Add the place made of that location and that pointer to covered_places.
+
+Call the function configuration_reading_extract_threshold with parameter found and store the result in extracted.
+
+If extracted is unsupported, then add an unsupported_binding_value finding to findings and return to the calling function.
+
+If the number of extracted is not equal to the value of entry, then add a value_mismatch finding to findings.
+
+If extracted has an operator and the operator does not agree with the comparison of entry, then add a comparison_mismatch finding to findings.
+
+End the function definition.
+
+READING CONFIGURATION FILES
+
+Define a function called configuration_reading_load_all with parameters settings and findings that performs the following operations:
+
+Create a list variable called documents with initial value empty list.
+
+For each location in the configuration locations of settings, perform the following operations:
+
+If the name of location does not end in .yaml, .yml, or .json, then add an unsupported_file finding to findings, add location marked unsupported to documents, and skip to the next iteration of the loop.
+
+Call the function strict_document_reading_read with parameter location and store the result in document.
+
+If document holds more than one YAML document, then add an unsupported_file finding to findings and add location marked unsupported to documents.
+
+Else if document is an error, then return document to the calling function.
+
+Otherwise, add document with its location to documents.
+
+End the loop.
+
+Return documents to the calling function.
+
+End the function definition.
+
+Define a function called configuration_reading_extract_threshold with parameter found that performs the following operations:
+
+If found is a number, then return found with no operator to the calling function.
+
+If found is not text, then return unsupported to the calling function.
+
+If the whole trimmed text of found is a number, then return that number with no operator to the calling function.
+
+If found holds exactly one of the operators >, >=, <, or <= and a number follows it at the end of the text, then return that number and that operator to the calling function.
+
+Return unsupported to the calling function.
+
+End the function definition.
+
+Define a function called configuration_reading_find_candidates with parameters configuration_document and patterns that performs the following operations:
+
+Create a list variable called candidates with initial value empty list.
+
+For each scalar in configuration_document, visited in document order, perform the following operations:
+
+If no key on the path to scalar contains any text in patterns, then skip to the next iteration of the loop.
+
+Call the function configuration_reading_extract_threshold with parameter scalar and store the result in extracted.
+
+If extracted is not unsupported, then add scalar with its place to candidates.
+
+Else if scalar is text that holds at least one digit and one of the characters > or <, then add scalar marked unsupported with its place to candidates.
+
+End the loop.
+
+Return candidates to the calling function.
+
+End the function definition.
+
+RENDERING STATUS
+
+Define a function called status_rendering_run with parameters register and settings that performs the following operations:
+
+Call the function strict_document_reading_read with parameter metrics_location in settings and store the result in snapshot.
+
+If snapshot is an error, then return snapshot to the calling function.
+
+If snapshot does not match the snapshot schema, then return a schema error to the calling function.
+
+Create a list variable called statuses with initial value empty list.
+
+For each metric_name in the sorted union of the metric names of register and of snapshot, perform the following operations:
+
+If metric_name has no entry in register, then add an unregistered_metric item to statuses and skip to the next iteration of the loop.
+
+If metric_name is not in snapshot, then add an item with status unknown and reason metric_missing to statuses and skip to the next iteration of the loop.
+
+Set status to healthy.
+
+For each entry of register whose metric_name equals metric_name, perform the following operations:
+
+If the value in snapshot satisfies the comparison of entry against the value of entry, then set status to the worse of status and the level of entry.
+
+End the loop.
+
+Add an item with metric_name, the measured value, status, and the names of the entries that held to statuses.
+
+End the loop.
+
+Return a render report built from statuses to the calling function.
+
+End the function definition.
+
+LISTING HISTORY
+
+Define a function called history_listing_run with parameters register and settings that performs the following operations:
+
+Create a list variable called chosen_entries from the entries of register whose metric_name equals metric in settings.
+
+If chosen_entries is empty, then return a history report with one unregistered_metric item to the calling function.
+
+Sort chosen_entries by threshold_name.
+
+Return a history report holding each chosen entry with its current value and its previous_values in file order to the calling function.
+
+End the function definition.
+
+TEST PLAN
+
+The London School of test-driven development tests one part against stand-in fakes, and the Chicago School tests real parts working together, and both are used.
+
+• London School: command_line_run with a fake storage adapter and a fake report writer, checking the exit code for each kind of result.
+
+• London School: check_evaluation_check_binding with hand-made documents and a recorded findings list.
+
+• Chicago School: each command run on real example files, comparing output byte for byte.
+
+• Property tests, which try many generated inputs: two decimal texts for one number compare equal, and reordering register entries does not change a report.
