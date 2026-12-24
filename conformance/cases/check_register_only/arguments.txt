@@ -1,0 +1,8 @@
+check
+--register
+register.yaml
+--register_only
+--today
+2026-12-23
+--output_format
+json

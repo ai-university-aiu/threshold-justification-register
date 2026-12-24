@@ -1,0 +1,6 @@
+accuracy_deployment_gate: accuracy below 0.85 gives needs_attention
+  reason: The release was agreed with a lower gate for one quarter.
+  owner: product owner of the classifier
+  evidence_reference: evaluation report named accuracy_study
+  review_by: 2027-03-31
+  earlier 0.9 until 2026-12-20: Below this level the support team cannot absorb the errors. (owner: product owner of the classifier; evidence_reference: evaluation report named accuracy_study)

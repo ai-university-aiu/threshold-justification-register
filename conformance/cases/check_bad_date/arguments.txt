@@ -1,0 +1,5 @@
+check
+--register
+register.yaml
+--today
+2027-02-30

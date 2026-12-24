@@ -1,0 +1,95 @@
+{
+  "bindings_checked": 3,
+  "bindings_not_checked": 1,
+  "command": "check",
+  "discovery_key_patterns": [
+    "threshold"
+  ],
+  "entries_checked": 3,
+  "files_supplied": 1,
+  "findings": [
+    {
+      "file_name": "faults/pipeline.yaml",
+      "file_value": "200",
+      "finding_kind": "unregistered_threshold",
+      "pointer": "/gates/latency_threshold",
+      "register_value": null,
+      "threshold_name": ""
+    },
+    {
+      "file_name": "faults/pipeline.yaml",
+      "file_value": "a > 1 and b > 2",
+      "finding_kind": "unsupported_binding_value",
+      "pointer": "/alerts/error_threshold",
+      "register_value": null,
+      "threshold_name": ""
+    },
+    {
+      "file_name": "faults/pipeline.yaml",
+      "file_value": ".inf",
+      "finding_kind": "unsupported_binding_value",
+      "pointer": "/gates/memory_threshold",
+      "register_value": null,
+      "threshold_name": ""
+    },
+    {
+      "file_name": "faults/pipeline.yaml",
+      "file_value": "drift_score < 0.30",
+      "finding_kind": "comparison_mismatch",
+      "pointer": "/alerts/drift_threshold",
+      "register_value": "0.3",
+      "threshold_name": "drift_watch"
+    },
+    {
+      "file_name": "serving.yaml",
+      "file_value": null,
+      "finding_kind": "binding_file_not_supplied",
+      "pointer": "/limit",
+      "register_value": "100",
+      "threshold_name": "incomplete_entry"
+    },
+    {
+      "file_name": "faults/pipeline.yaml",
+      "file_value": null,
+      "finding_kind": "binding_missing",
+      "pointer": "/gates/absent",
+      "register_value": "100",
+      "threshold_name": "incomplete_entry"
+    },
+    {
+      "file_name": "",
+      "file_value": null,
+      "finding_kind": "missing_evidence_reference",
+      "pointer": "",
+      "register_value": null,
+      "threshold_name": "incomplete_entry"
+    },
+    {
+      "file_name": "",
+      "file_value": null,
+      "finding_kind": "missing_owner",
+      "pointer": "",
+      "register_value": null,
+      "threshold_name": "incomplete_entry"
+    },
+    {
+      "file_name": "",
+      "file_value": null,
+      "finding_kind": "missing_reason",
+      "pointer": "",
+      "register_value": null,
+      "threshold_name": "incomplete_entry"
+    },
+    {
+      "file_name": "",
+      "file_value": null,
+      "finding_kind": "missing_review_by",
+      "pointer": "",
+      "register_value": null,
+      "threshold_name": "incomplete_entry"
+    }
+  ],
+  "register_only": false,
+  "schema_version": "1",
+  "today": "2026-12-23"
+}

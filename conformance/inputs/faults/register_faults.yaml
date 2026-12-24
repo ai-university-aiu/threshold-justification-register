@@ -1,0 +1,38 @@
+# The demonstration register: one accuracy gate and one drift alert.
+schema_version: "1"
+entries:
+  - threshold_name: accuracy_deployment_gate
+    metric_name: accuracy
+    comparison: below
+    level: needs_attention
+    value: 0.90
+    reason: Below this level the support team cannot absorb the errors.
+    owner: product owner of the classifier
+    evidence_reference: evaluation report named accuracy_study
+    review_by: 2027-06-30
+    bindings:
+      - file_name: faults/pipeline.yaml
+        pointer: /gates/accuracy_threshold
+  - threshold_name: drift_watch
+    metric_name: drift_score
+    comparison: above
+    level: watch
+    value: 0.3
+    reason: Above this level past retraining has been needed within a month.
+    owner: operations lead
+    evidence_reference: ticket 4411
+    review_by: 2027-03-31
+    bindings:
+      - file_name: faults/pipeline.yaml
+        pointer: /alerts/drift_threshold
+  - threshold_name: incomplete_entry
+    metric_name: latency
+    comparison: above
+    level: watch
+    value: 100
+    reason: "   "
+    bindings:
+      - file_name: faults/pipeline.yaml
+        pointer: /gates/absent
+      - file_name: serving.yaml
+        pointer: /limit

@@ -1,0 +1,5 @@
+check
+--register
+unknown_field.yaml
+--today
+2026-12-23

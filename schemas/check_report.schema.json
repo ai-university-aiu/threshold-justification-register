@@ -1,0 +1,110 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/ai-university-aiu/threshold-justification-register/schemas/check_report.schema.json",
+  "title": "check_report",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1"
+    },
+    "command": {
+      "const": "check"
+    },
+    "today": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+    },
+    "register_only": {
+      "type": "boolean"
+    },
+    "entries_checked": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "bindings_checked": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "bindings_not_checked": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "files_supplied": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "discovery_key_patterns": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "finding_kind": {
+            "enum": [
+              "missing_reason",
+              "missing_owner",
+              "missing_evidence_reference",
+              "missing_review_by",
+              "expired_review_by",
+              "value_mismatch",
+              "comparison_mismatch",
+              "binding_missing",
+              "binding_file_not_supplied",
+              "unsupported_binding_value",
+              "unregistered_threshold",
+              "unsupported_file"
+            ]
+          },
+          "threshold_name": {
+            "type": "string"
+          },
+          "file_name": {
+            "type": "string"
+          },
+          "pointer": {
+            "type": "string"
+          },
+          "register_value": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "file_value": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "finding_kind",
+          "threshold_name",
+          "file_name",
+          "pointer",
+          "register_value",
+          "file_value"
+        ]
+      }
+    }
+  },
+  "required": [
+    "schema_version",
+    "command",
+    "today",
+    "register_only",
+    "entries_checked",
+    "bindings_checked",
+    "bindings_not_checked",
+    "files_supplied",
+    "discovery_key_patterns",
+    "findings"
+  ]
+}

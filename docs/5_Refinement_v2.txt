@@ -1,0 +1,108 @@
+5_Refinement_v1.txt
+Repository: threshold-justification-register - Version 2 - 2026-12-24
+
+REFINEMENT
+
+This document states how the tool will be built, tested, and judged.
+
+Version 1 recorded the plan, and version 2 records how the plan turned out.
+
+BUILD ORDER
+
+• Write failing tests for decimal_number and calendar_date, then make them pass.
+
+• Build strict_document_reading and register_document.
+
+• Build check_evaluation and configuration_reading.
+
+• Build status_rendering and history_listing.
+
+• Build command_line and report_writer.
+
+• Add the cloud adapters, then the Python library, then the other libraries.
+
+TEST-DRIVEN DEVELOPMENT
+
+Test-driven development means writing a failing test before the code that makes it pass.
+
+• The London School, which tests one part against stand-in fakes, covers command_line, check_evaluation, and storage failures.
+
+• The Chicago School, which tests real parts together, covers each command on real files and the conformance suite.
+
+• Property tests cover decimal equality, date order, and independence of entry order.
+
+• Hostile input tests cover repeated keys, deep nesting, self-expanding YAML, huge numbers, and control characters.
+
+EDGE CASES TO SETTLE BY TEST
+
+• Numbers written with an exponent, such as 3e-1, equal to 0.3.
+
+• Percent values, where 90 and 0.9 are different numbers and are reported as a mismatch.
+
+• Values not a number and infinity, which are refused.
+
+• Two entries for one metric at the same level.
+
+• Leap year dates and impossible dates.
+
+• A comparison text such as two conditions joined by "and", which is unsupported.
+
+• An empty register, which passes and states that it holds zero entries.
+
+KNOWN LIMITS TO WATCH
+
+• The discovery patterns can raise false alarms, for example for a key such as threshold_window_days.
+
+• They can also miss a threshold stored under a key that matches no pattern, and the README will say so.
+
+• A person can change a value and leave no history entry, and only version control review catches that in version 0.1.0.
+
+• A short comparison text reader does not understand full rule languages.
+
+DECISIONS STILL OPEN
+
+• Settled: the YAML crate is saphyr-parser.
+
+• Settled for now: 10 megabytes, depth 64, and 100000 values, and no real files from users have been measured.
+
+QUALITY GATES
+
+A quality gate is a condition that must be met before moving on.
+
+• All tests pass, and the formatter and linter report nothing, where a linter is a program that points out likely mistakes.
+
+• Every Rust function, block, and line carries an English Readable Code comment with the Purpose clause, checked against the Annotation Verification conditions.
+
+• Every name is built from whole words.
+
+• No file exceeds five hundred lines and no function exceeds fifty lines.
+
+• Dependencies are checked for known vulnerabilities and licences that fit Apache-2.0.
+
+• Prior art is searched again before the first release.
+
+• A platform is listed as supported only after its tests pass there.
+
+FLAWS FOUND WHILE BUILDING, EACH NOW COVERED BY A TEST
+
+• Aliases could build a tree deeper than the depth limit, which could overflow the stack, so depth is now charged through aliases.
+
+• Discovery compared letter case, so a key such as Thresholds was silently missed.
+
+• Infinity and base-sixteen numbers under a threshold key were silently ignored.
+
+• The --out option could have overwritten the register.
+
+• An empty discovery_key_patterns list would have switched discovery off without a word.
+
+QUALITY GATE RESULTS
+
+• Tests and linter: pass, and the Completion document gives the counts.
+
+• Comments: a test checks that every line of Rust has a comment with a Purpose clause above it, and it does not judge what a comment says.
+
+• Formatter: NOT APPLIED, because the one-line comment style differs from the formatter's layout.
+
+• Vulnerability check of dependencies: NOT DONE, because no checking tool was installed.
+
+• Prior-art recheck before a release: NOT DONE, and no release was made.

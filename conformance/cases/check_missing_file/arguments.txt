@@ -1,0 +1,5 @@
+check
+--register
+no_such_register.yaml
+--today
+2026-12-23

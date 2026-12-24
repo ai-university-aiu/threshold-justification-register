@@ -1,0 +1,7 @@
+check
+--register
+register.yaml
+--configuration
+lowered/pipeline.yaml
+--today
+2026-12-23

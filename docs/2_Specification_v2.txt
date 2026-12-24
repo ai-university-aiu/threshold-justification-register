@@ -1,0 +1,234 @@
+2_Specification_v1.txt
+Repository: threshold-justification-register - Version 2 - 2026-12-24
+
+SPECIFICATION
+
+This document is the Product Requirements Document of threshold_justification_register, and every requirement traces to a principle in the Definition.
+
+Each requirement has a whole-word label, a priority on the MoSCoW scale (Must have, Should have, Could have, Won't have this time), and a check by which it is judged.
+
+TERMS USED IN THIS DOCUMENT
+
+• JavaScript Object Notation (JSON) is a plain-text format for structured data.
+
+• YAML (YAML Ain't Markup Language) is a human-readable format for structured data.
+
+• A JSON schema is a machine-checkable description of what a document must contain.
+
+• A JSON Pointer is a short text, such as /gates/accuracy_minimum, that names one place inside a document.
+
+• An adapter is a thin piece of code that translates between the tool's own interface and one platform's services.
+
+• A finding is one problem the tool reports.
+
+USER STORIES
+
+• As a product owner, I want each cut-off number to carry its reason and approver, so that I can defend it later.
+
+• As an operations lead, I want the build to fail when someone changes a number without changing the register.
+
+• As an auditor, I want to see the earlier values of a threshold and why each was replaced.
+
+• As a reader of a dashboard, I want one plain status word per metric.
+
+SCOPE OF VERSION 0.1.0
+
+Version 0.1.0 contains every Must have requirement and every Should have requirement below.
+
+THE REGISTER DOCUMENT
+
+The register is one YAML or JSON file with these fields.
+
+• schema_version is the text 1.
+
+• discovery_key_patterns is a list of one or more texts that are not blank, and its default is the single text threshold, and an empty list is a schema error because it would silently find nothing.
+
+• entries is a list of threshold entries.
+
+Each threshold entry has these fields.
+
+• threshold_name is unique in the register and is made of letters, digits, underscores, hyphens, and dots.
+
+• metric_name names the measured quantity, such as drift_score, with the same allowed characters.
+
+• comparison is one of above, at_or_above, below, or at_or_below.
+
+• level is watch or needs_attention, and it is the status reached when the comparison holds.
+
+• value is a finite decimal number.
+
+• reason is free text.
+
+• owner is free text naming a person or a role.
+
+• evidence_reference is free text, such as a ticket number, a report path, or a web address.
+
+• review_by is a date written as year, month, and day, for example 2027-06-30.
+
+• bindings is a list, possibly empty, where each binding has file_name and pointer, and pointer is a JSON Pointer.
+
+• previous_values is a list, oldest first, where each item has value, reason, owner, evidence_reference, and replaced_on, and all five are required.
+
+The name threshold_name, comparison, level, and value are required by the schema.
+
+The fields reason, owner, evidence_reference, and review_by are checked by the check command, so their absence is a finding and not a schema error.
+
+A blank or whitespace-only text counts as absent.
+
+An unknown field or a repeated key is a schema error, so that a misspelled field cannot pass unnoticed.
+
+THE METRICS SNAPSHOT
+
+The metrics snapshot is one JSON file with schema_version and metrics, where metrics maps each metric_name to one finite number.
+
+THE COMMANDS
+
+The program is named threshold_justification_register.
+
+All commands accept --register, --output_format (text or json, default text), and --out (where to write, default standard output).
+
+• check takes --register, --today, zero or more --configuration files, and optionally --register_only.
+
+◦ Example: threshold_justification_register check --register register.yaml --configuration pipeline.yaml --today 2026-12-23
+
+• render takes --register and --metrics.
+
+◦ Example: threshold_justification_register render --register register.yaml --metrics metrics.json
+
+• history takes --register and --metric.
+
+◦ Example: threshold_justification_register history --register register.yaml --metric drift_score
+
+The option is spelled --configuration rather than --config, because The Whole-Word Commandment forbids abbreviations.
+
+EXIT CODES
+
+An exit code is the number a program returns when it ends.
+
+• 0 means success.
+
+• 1 means a finding: attention, mismatch, missing evidence, or expiry.
+
+• 2 means a configuration or schema error.
+
+• 3 means unreadable input.
+
+• 4 means an internal error.
+
+FUNCTIONAL REQUIREMENTS
+
+• requirement_load_register (Must have, principle_never_skip_silently) - the register is read, its schema is checked, and repeated keys, unknown fields, and repeated threshold names exit with code 2.
+
+• requirement_completeness_check (Must have, principle_reason_travels_with_number) - check reports missing_reason, missing_owner, missing_evidence_reference, and missing_review_by.
+
+• requirement_expiry_check (Must have, principle_reason_travels_with_number) - check reports expired_review_by when review_by is earlier than --today, and a review_by equal to --today is not expired.
+
+• requirement_binding_comparison (Must have, principle_record_not_decide) - for each binding, check reports value_mismatch, comparison_mismatch, binding_missing, or unsupported_binding_value.
+
+◦ A bound place may hold a number, a text holding only a number, or a text with exactly one of the operators >, >=, <, or <= followed by a number at its end.
+
+◦ When the text has an operator, it must agree with the comparison of the entry.
+
+◦ Numbers are compared as exact decimals, so 0.30 equals 0.3 and 0.3000001 does not.
+
+• requirement_binding_supplied (Must have, principle_never_skip_silently) - a binding whose file was not given by --configuration is reported as binding_file_not_supplied, unless --register_only is given.
+
+◦ With --register_only the report states how many bindings were not checked, and giving it together with --configuration is a configuration error.
+
+• requirement_unregistered_detection (Must have, principle_never_skip_silently) - in each configuration file, a number or comparison text whose key, or a key above it, contains a discovery key pattern, without regard to letter case, and that no binding covers is reported as unregistered_threshold.
+
+◦ A text under such a key that holds digits and an operator but has another form is reported as unsupported_binding_value, and so is a number there that cannot be read as a finite decimal, such as .inf, .nan, or a number written in base sixteen.
+
+• requirement_unsupported_files (Must have, principle_never_skip_silently) - a configuration file that is not .yaml, .yml, or .json, or that holds several YAML documents, is reported as unsupported_file.
+
+• requirement_render_status (Must have, principle_record_not_decide) - render gives each metric the worst level among the entries whose comparison holds, or healthy when none holds.
+
+◦ needs_attention is worse than watch.
+
+◦ A registered metric that is absent from the snapshot has status unknown and is reported as metric_missing.
+
+◦ A metric in the snapshot with no entry is reported as unregistered_metric.
+
+◦ render exits 1 when any status is needs_attention or unknown or any metric is unregistered, and exits 0 when the worst status is watch.
+
+• requirement_history (Must have, principle_reason_travels_with_number) - history lists every entry of one metric with its current value and previous values, and exits 1 when the metric has no entry.
+
+• requirement_reports (Must have, principle_same_input_same_answer) - findings and statuses are sorted in a fixed order, JSON output carries no time stamp, and measured and registered numbers are written in JSON reports as texts holding one canonical decimal, so that no digit is lost to rounding.
+
+• requirement_published_schemas (Must have, principle_every_platform_equal) - the register, the snapshot, and each JSON report have published JSON schemas.
+
+• requirement_location_portability (Must have, principle_every_platform_equal) - every location accepts a local path, gs:// (Google Cloud), s3:// (Amazon), and abfss:// (Azure).
+
+• requirement_cloud_adapters (Should have, principle_every_platform_equal) - optional adapters read and write those three address forms.
+
+• requirement_client_libraries (Should have, principle_every_platform_equal) - thin libraries for Python, then Java, JavaScript or TypeScript, Go, and C Sharp call the program and hold no decision logic.
+
+NON-FUNCTIONAL REQUIREMENTS
+
+• requirement_offline (Must have) - local runs use no network.
+
+• requirement_safety (Must have) - input files are only parsed and never run, and size, depth, and node limits bound hostile input.
+
+• requirement_performance (Should have) - a register of 1000 entries and 100 files totalling 10 megabytes is checked in under two seconds on a stated laptop-class machine, which is a target and not yet a measurement.
+
+WON'T HAVE THIS TIME
+
+• requirement_choosing_thresholds - the tool never proposes numbers.
+
+• requirement_judging_reasons - the quality of a justification is for people.
+
+• requirement_fetching_evidence - only the presence of the reference is checked.
+
+• requirement_approval_signatures - no signing or approval workflow is provided, and version control review serves that purpose.
+
+• requirement_compare_with_earlier_register - version 0.1.0 does not prove that a changed value was added to previous_values.
+
+• requirement_other_file_formats - formats such as TOML (Tom's Obvious Minimal Language) and program source code are not read.
+
+ACCEPTANCE CRITERIA
+
+An acceptance criterion is a condition that must be met for a requirement to count as done.
+
+• acceptance_planted_faults - each finding kind has one example that produces it and exit code 1.
+
+• acceptance_clean_example - a complete register with matching files exits 0 with no findings.
+
+• acceptance_error_codes - one example each produces exit codes 2 and 3.
+
+• acceptance_repeatability - two runs give byte-identical output.
+
+• acceptance_four_location_forms - the same content read from four address forms gives the same verdict.
+
+SUCCESS METRICS
+
+• metric_planted_faults_found - every planted fault is reported and the clean example reports nothing, checked by the conformance suite, which is a fixed set of inputs and expected outputs.
+
+• metric_one_command_answer - history shows reason, owner, and earlier values in one run.
+
+• metric_byte_identical - reports match across tested platforms.
+
+ASSUMPTIONS AND DEPENDENCIES
+
+• Assumption: the register is kept in a version control system, which records who changed it.
+
+• Assumption: thresholds used by pipelines live in YAML or JSON files.
+
+• Dependency: maintained open source Rust crates for reading YAML and JSON.
+
+OPEN QUESTIONS
+
+• question_verdict_level - default taken: a PARTIAL verdict admits this tool, because the Owner admitted it to the roster on 2026-12-24.
+
+• question_option_spelling - default taken: the option is spelled --configuration.
+
+• question_baseline_register - the Owner to decide whether a later version compares against an earlier register to catch a change with no history, needed by 2027-03-31.
+
+CHANGES IN VERSION 2
+
+• requirement_protect_inputs (Must have, principle_record_not_decide) - an --out location that names a file the command reads is a configuration error.
+
+• A report location that needs a cloud adapter in a program built without the feature cloud_storage exits with code 2 and names that feature.
+
+• An entry that no binding file was supplied for, or that points into an unsupported file, is counted in bindings_not_checked.
+
+• requirement_client_libraries is not met in version 0.1.0, and the Completion document says so.

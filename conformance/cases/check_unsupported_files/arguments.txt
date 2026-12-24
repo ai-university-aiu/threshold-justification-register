@@ -1,0 +1,8 @@
+check
+--register
+register.yaml
+--configuration
+several.yaml
+settings.toml
+--today
+2026-12-23

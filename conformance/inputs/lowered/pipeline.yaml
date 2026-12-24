@@ -1,0 +1,4 @@
+gates:
+  accuracy_threshold: 0.85
+alerts:
+  drift_threshold: "drift_score > 0.30"

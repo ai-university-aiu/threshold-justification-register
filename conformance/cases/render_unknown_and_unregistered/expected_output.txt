@@ -1,0 +1,27 @@
+{
+  "command": "render",
+  "schema_version": "1",
+  "statuses": [
+    {
+      "held_thresholds": [],
+      "metric_name": "accuracy",
+      "reason": "metric_missing",
+      "status": "unknown",
+      "value": null
+    },
+    {
+      "held_thresholds": [],
+      "metric_name": "drift_score",
+      "reason": "metric_missing",
+      "status": "unknown",
+      "value": null
+    },
+    {
+      "held_thresholds": [],
+      "metric_name": "surprise",
+      "reason": "unregistered_metric",
+      "status": "unregistered",
+      "value": "1"
+    }
+  ]
+}

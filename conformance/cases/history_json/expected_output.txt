@@ -1,0 +1,27 @@
+{
+  "command": "history",
+  "entries": [
+    {
+      "comparison": "below",
+      "evidence_reference": "evaluation report named accuracy_study",
+      "level": "needs_attention",
+      "owner": "product owner of the classifier",
+      "previous_values": [
+        {
+          "evidence_reference": "evaluation report named accuracy_study",
+          "owner": "product owner of the classifier",
+          "reason": "Below this level the support team cannot absorb the errors.",
+          "replaced_on": "2026-12-20",
+          "value": "0.9"
+        }
+      ],
+      "reason": "The release was agreed with a lower gate for one quarter.",
+      "review_by": "2027-03-31",
+      "threshold_name": "accuracy_deployment_gate",
+      "value": "0.85"
+    }
+  ],
+  "finding_kind": null,
+  "metric_name": "accuracy",
+  "schema_version": "1"
+}

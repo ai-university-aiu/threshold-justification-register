@@ -1,0 +1,2 @@
+accuracy: healthy value=0.95 held=
+drift_score: watch value=0.31 held=drift_watch

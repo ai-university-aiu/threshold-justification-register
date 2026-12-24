@@ -1,0 +1,7 @@
+gates:
+  accuracy_threshold: 0.90
+  latency_threshold: 200
+  memory_threshold: .inf
+alerts:
+  drift_threshold: "drift_score < 0.30"
+  error_threshold: "a > 1 and b > 2"
